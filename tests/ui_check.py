@@ -31,6 +31,8 @@ def run():
                 page.add_init_script('window.pywebview={api:{bootstrap:()=>window._bootstrap(),state:()=>window._state(),action:(n,d)=>window._action(n,d),tray_status:()=>window._tray_status(),startup_status:()=>window._startup_status()}}')
                 page.goto((ROOT / 'frontend' / 'index.html').as_uri())
                 page.wait_for_function('window.studioReady === true')
+                # The startup overlay intercepts pointer input until it closes.
+                page.locator('#intro').wait_for(state='hidden', timeout=10000)
                 assert page.locator('.key').count() == 67
                 assert page.locator('.extra-led').count() == 10
                 assert page.locator('#connection').inner_text() == 'Mode aperçu · clavier hors ligne'
