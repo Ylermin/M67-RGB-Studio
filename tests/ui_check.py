@@ -98,8 +98,10 @@ def run():
                 if '--screenshots' in sys.argv:
                     page.screenshot(path=str(ROOT / 'docs/screenshots/profiles.png'), full_page=True)
                 page.locator('.nav[data-view="device"]').click()
-                page.locator('#diagnostic').click()
-                page.wait_for_function('document.querySelector("#toast").textContent.includes("Connect")')
+                # Offline mode must prevent hardware-only actions.
+                from playwright.sync_api import expect
+                for control in ['diagnostic', 'read', 'native', 'visual-test', 'native-read', 'native-apply', 'sync']:
+                    expect(page.locator('#' + control)).to_be_disabled()
                 assert not c.device.snapshot()['connected']
                 page.set_viewport_size(dict(width=1024, height=720))
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
