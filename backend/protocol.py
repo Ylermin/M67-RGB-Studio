@@ -7,6 +7,10 @@ class ProtocolError(RuntimeError):
     pass
 
 
+class CommandRejected(ProtocolError):
+    pass
+
+
 def packet(*data):
     if not 3 <= len(data) <= 32 or any(type(v) is not int or not 0 <= v <= 255 for v in data):
         raise ValueError('HID payload must contain 3–32 bytes')
@@ -17,7 +21,7 @@ def response(data, request):
     if not data:
         raise ProtocolError('HID timeout — close VIA and reconnect')
     if data[0] == 255:
-        raise ProtocolError('Firmware rejected the command (FF)')
+        raise CommandRejected('Firmware rejected the command (FF)')
     if len(data) != 32 or list(data[:3]) != list(request[:3]):
         raise ProtocolError('Invalid HID response')
     if request[:3] == (8, 0, 18) and data[3] != request[3]:

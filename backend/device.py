@@ -2,7 +2,11 @@
 import queue
 import threading
 import time
-from .protocol import packet, response, ProtocolError, limited
+from .protocol import packet, response, ProtocolError, CommandRejected, limited
+
+
+class FirmwareRequired(ProtocolError):
+    pass
 
 
 class Device:
@@ -28,7 +32,7 @@ class Device:
         self.v3 = False
         self.v2_frame = None
         self.generation = 0
-        self.status = dict(connected=False, firmware=None, message='Offline preview' if offline else 'Searching for M67…',
+        self.status = dict(connected=False, firmware=None, firmware_status='offline' if offline else 'searching', message='Offline preview' if offline else 'Searching for M67…',
                            latency_ms=0, commands_per_second=0, pending=0, sent=0, errors=0,
                            frame_fps=0, custom=False, last_read=None, read_revision=0, diagnostic=None, native=None, native_revision=0)
         self.thread = threading.Thread(target=self._run, name='M67-HID', daemon=True)
@@ -82,20 +86,25 @@ class Device:
         candidates = [d for d in self.hid.enumerate(0xFFFE, 0x0082)
                       if d.get('usage_page') == 0xFF60 and d.get('usage') == 0x61
                       and d.get('interface_number', -1) in (-1, 1)]
+        with self.lock:
+            self.status['firmware_status'] = 'detected' if candidates else 'disconnected'
         if len(candidates) != 1:
             raise ProtocolError('Connect exactly one M67; close VIA' if candidates else 'M67 disconnected — offline preview')
         self.handle = self.hid.device()
         self.handle.open_path(candidates[0]['path'])
-        info = self._send(8, 0, 16)
+        try:
+            info = self._send(8, 0, 16)
+        except CommandRejected as exc:
+            raise FirmwareRequired('Firmware RGB Studio V2/V3 non détecté. Ouvrez l’assistant si votre M67 est compatible.') from exc
         if info[4] != 77 or not (info[3] == 2 or (info[3] == 3 and info[6] == 1)):
-            raise ProtocolError('RGB V2/V3 firmware required; writes blocked')
+            raise FirmwareRequired('Firmware RGB Studio V2/V3 non détecté. Ouvrez l’assistant si votre M67 est compatible.')
         self.v3 = info[3] == 3
         self.v2_frame = None
         self.verified = True
         self.mode = bool(info[5])
         self.sent = [None] * 77
         with self.lock:
-            self.status.update(connected=True, firmware=info[3], custom=self.mode, message=f'M67 · RGB V{info[3]} verified')
+            self.status.update(connected=True, firmware=info[3], firmware_status='verified', custom=self.mode, message=f'M67 · RGB V{info[3]} verified')
 
     def _disconnect(self, error):
         if self.handle:
@@ -109,7 +118,12 @@ class Device:
         self.owns_mode = False
         self.sent = [None] * 77
         with self.lock:
-            self.status.update(connected=False, firmware=None, message=str(error), pending=0)
+            previous = self.status['firmware_status']
+            status = 'required' if isinstance(error, FirmwareRequired) else ('disconnected' if previous == 'disconnected' else 'unverified')
+            if status == 'required':
+                self.sync = False
+                self.generation += 1
+            self.status.update(connected=False, firmware=None, firmware_status=status, message=str(error), pending=0, custom=False)
             self.status['errors'] += 1
 
     def _control(self, name, value):

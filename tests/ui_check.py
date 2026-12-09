@@ -26,7 +26,9 @@ def run():
                 page.expose_function('_bootstrap', bridge.bootstrap)
                 page.expose_function('_state', bridge.state)
                 page.expose_function('_action', bridge.action)
-                page.add_init_script('window.pywebview={api:{bootstrap:()=>window._bootstrap(),state:()=>window._state(),action:(n,d)=>window._action(n,d)}}')
+                page.expose_function('_tray_status', bridge.tray_status)
+                page.expose_function('_startup_status', bridge.startup_status)
+                page.add_init_script('window.pywebview={api:{bootstrap:()=>window._bootstrap(),state:()=>window._state(),action:(n,d)=>window._action(n,d),tray_status:()=>window._tray_status(),startup_status:()=>window._startup_status()}}')
                 page.goto((ROOT / 'frontend' / 'index.html').as_uri())
                 page.wait_for_function('window.studioReady === true')
                 assert page.locator('.key').count() == 67

@@ -16,6 +16,8 @@ M67 RGB Studio Next application code is released under **GPL-2.0-or-later**. See
 | pythonnet / clr-loader / cffi | Respective maintainers | MIT/BSD families; exact texts in licenses/ |
 | Bottle / proxy-tools | Respective maintainers | MIT/BSD families; exact texts where provided |
 | PyInstaller | PyInstaller development team, [source](https://github.com/pyinstaller/pyinstaller) | GPL with bootloader distribution exception; see exact license |
+| pystray | [Moses Palmér and contributors](https://github.com/moses-palmer/pystray) | LGPL-3.0; distribution metadata included |
+| Pillow | [Pillow contributors](https://github.com/python-pillow/Pillow) | HPND; distribution metadata included |
 | WebView2 | Microsoft | Runtime prerequisite under Microsoft's terms; SDK components retain bundled notices |
 
 The `licenses/` directory collects license/notice files from the exact installed dependency distributions used for the build, including development dependencies. Full texts control; the table is a navigation aid. The PyInstaller bundle also carries the Python license and dependency metadata collected by its hooks. No custom font is bundled: Windows system Segoe UI is requested. Vector graphics and UI code were created for this application. No Razer, SteelSeries, Nothing, SignalRGB, Linear or Apple assets are copied.

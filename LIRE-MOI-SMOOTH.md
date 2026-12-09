@@ -1,3 +1,13 @@
+## v1.2.0 — Introduction et crédits
+
+Vidéo locale de 2,8 s, sans son, à 60 FPS. Échap ou Passer pour la fermer ; Crédits pour la rejouer. Les démarrages Windows configurés avec la nouvelle version ignorent la vidéo. Désactiver puis réactiver le démarrage automatique pour actualiser une ancienne entrée.
+
+Créateur : Discord twyr2 / GitHub Ylermin.
+
+## v1.1.1 — Zone de notification
+
+Lancer.bat compile maintenant le véritable EXE si nécessaire. La croix masque la fenêtre lorsque l’icône M67 est disponible ; les animations continuent. Double-cliquez sur l’icône ou choisissez Ouvrir. Quitter ferme complètement le logiciel. Réglage désactivable dans Périphérique. 100 tests automatisés réussis sous Linux ; vérification Windows à faire.
+
 # M67 RGB Studio Smooth — experimental update
 
 ## Start on Windows

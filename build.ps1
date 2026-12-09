@@ -15,7 +15,7 @@ try {
     }
     & $Python -m pytest -q
     if ($LASTEXITCODE) { throw 'Tests failed' }
-    & $Python -m PyInstaller --noconfirm --clean M67-RGB-Studio-Next.spec
+    & $Python -m PyInstaller --noconfirm --clean M67-RGB-Studio.spec
     if ($LASTEXITCODE) { throw 'Build failed' }
-    Write-Output 'Built dist\M67-RGB-Studio-Next\M67-RGB-Studio-Next.exe'
+    Write-Output 'Built dist\M67-RGB-Studio\M67-RGB-Studio.exe'
 } finally { Pop-Location }

@@ -11,6 +11,7 @@ from .profiles import Profiles, validate
 
 class Controller:
     def __init__(self, resources, data_dir, offline=False):
+        self.resources = resources
         self.mapping = load_mapping(resources / 'keyboard.json')
         self.profiles = Profiles(data_dir / 'profiles')
         profiles = self.profiles.all()

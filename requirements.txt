@@ -3,3 +3,5 @@ hidapi==0.16.0
 numpy==2.5.5
 PyAudioWPatch==0.2.12.9; sys_platform == 'win32'
 psutil==7.2.2
+pystray==0.19.5; sys_platform == "win32"
+Pillow>=11.3,<13; sys_platform == "win32"

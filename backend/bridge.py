@@ -10,10 +10,63 @@ class Bridge:
     def __init__(self, controller):
         self._controller = controller
         self._window = None
+        self._tray = None
+        self._skip_intro = False
+        from .firmware_install import Installer
+        self._installer = Installer()
+
+    def firmware_preflight(self):
+        from .firmware_install import checked_image, tool_path, dfu_count
+        import sys
+        try:
+            if self._controller.device.offline or sys.platform != 'win32':
+                raise ValueError('Assistant indisponible en mode hors ligne ou hors Windows.')
+            image = self._controller.resources / 'firmware' / 'xvx_m67_rgb_v2.bin'
+            if not image.is_file():
+                raise ValueError('Image V2 non incluse dans cette distribution publique. Installation indisponible.')
+            checked_image(image)
+            if not tool_path().is_file():
+                raise ValueError('Installez QMK Toolbox (pilote WB32 inclus), puis fermez-le.')
+            return dict(ok=True, dfu=dfu_count(), status=self._controller.device.snapshot()['firmware_status'])
+        except Exception as exc:
+            return dict(ok=False, message=str(exc))
+
+    def install_firmware(self, confirmed, revision, recovery):
+        try:
+            if confirmed is not True or revision is not True or recovery is not True or self._controller.device.offline:
+                raise ValueError('Confirmation de la révision, de la récupération et du flashage requise.')
+            if self._controller.device.snapshot()['connected']:
+                raise ValueError('Firmware compatible déjà installé.')
+            self._controller.device.set_sync(False)
+            return self._installer.install(self._controller.resources / 'firmware' / 'xvx_m67_rgb_v2.bin', True)
+        except Exception as exc:
+            return dict(ok=False, message=str(exc))
 
     def bootstrap(self):
         c = self._controller
-        return dict(mapping=c.mapping, profiles=c.profiles.all(), state=c.state())
+        return dict(mapping=c.mapping, profiles=c.profiles.all(), state=c.state(), skip_intro=self._skip_intro)
+
+    def tray_status(self):
+        return self._tray.status() if self._tray else dict(supported=False, enabled=False)
+
+    def set_close_to_tray(self, enabled):
+        try:
+            if self._tray is None:
+                raise RuntimeError("Notification area unavailable")
+            return dict(ok=True, **self._tray.set_enabled(enabled))
+        except Exception as exc:
+            return dict(ok=False, error=str(exc))
+
+    def startup_status(self):
+        from .startup import status
+        return status()
+
+    def set_startup(self, enabled):
+        from .startup import set_enabled
+        try:
+            return dict(ok=True, **set_enabled(enabled))
+        except Exception as exc:
+            return dict(ok=False, error=str(exc))
 
     def state(self):
         return self._controller.state()
@@ -26,6 +79,8 @@ class Bridge:
             if name in ('update', 'preview'):
                 return dict(ok=True, profile=c.update(data, persist=name == 'update'))
             if name == 'sync':
+                if data and not c.device.snapshot()['connected']:
+                    raise ValueError('Firmware V2/V3 non vérifié. Connectez un clavier compatible avant de synchroniser.')
                 c.device.set_sync(bool(data))
             elif name == 'play':
                 if data and c.profile['effect'] in AUDIO and not c.audio_allowed:

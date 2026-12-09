@@ -1,19 +1,12 @@
 @echo off
 cd /d "%~dp0"
-if exist "dist\M67-RGB-Studio-Next\M67-RGB-Studio-Next.exe" (
- start "" "dist\M67-RGB-Studio-Next\M67-RGB-Studio-Next.exe"
- exit /b
+if not exist "dist\M67-RGB-Studio\M67-RGB-Studio.exe" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0build.ps1"
+  if errorlevel 1 goto failed
 )
-if not exist ".venv\Scripts\python.exe" (
- py -3.13 -m venv .venv
- if errorlevel 1 goto failed
- ".venv\Scripts\python.exe" -m pip install -r requirements.txt
- if errorlevel 1 goto failed
-)
-".venv\Scripts\python.exe" main.py
-if errorlevel 1 goto failed
+start "" "dist\M67-RGB-Studio\M67-RGB-Studio.exe"
 exit /b
 :failed
-echo Installation or startup failed. Python 3.13 and Microsoft WebView2 Runtime are required.
+echo Build failed. Python 3.13 and Microsoft WebView2 Runtime are required.
 pause
 exit /b 1
