@@ -1,3 +1,7 @@
+# V1.4.0 Ultra Smooth (expérimentale)
+
+Lancer.bat compile et démarre la nouvelle application. Compatible V2/V3. L’intro est vectorielle. Pour la fluidité physique maximale, V4 ajoute huit effets autonomes ; voir docs/v4.md. Le firmware V4 n’est ni compilé ni flashé ici. L’assistant installe uniquement V2. Les effets audio nécessitent la capture audio locale ; les effets réactifs nécessitent l’activation correspondante et des frappes. Aucun 240 Hz physique n’est garanti.
+
 ## v1.2.0 — Introduction et crédits
 
 Vidéo locale de 2,8 s, sans son, à 60 FPS. Échap ou Passer pour la fermer ; Crédits pour la rejouer. Les démarrages Windows configurés avec la nouvelle version ignorent la vidéo. Désactiver puis réactiver le démarrage automatique pour actualiser une ancienne entrée.

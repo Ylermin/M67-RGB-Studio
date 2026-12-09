@@ -1,3 +1,6 @@
+## 1.4.0 experimental
+- SVG/CSS intro, eight autonomous V4 effects, host 120 Hz target, reduced diagnostics DOM rebuilding, audio band reset and prerequisite hints. V4 build/physical validation pending.
+
 # v1.3.0 — Firmware assistant and intro fallback
 
 - WebM/MP4 intro with animated CSS fallback.

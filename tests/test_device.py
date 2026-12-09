@@ -38,6 +38,7 @@ class FakeHID:
                 if r[:3] == [8, 0, 16]:
                     r[3:6] = [parent.version, 77, int(parent.custom)]
                     if parent.version == 3: r[6] = 1
+                    if parent.version == 4: r[6] = 3
                 elif r[:3] == [7, 0, 32]:
                     parent.seq = r[3]; parent.pending = [None]*77; parent.seen.clear()
                 elif r[:3] == [7, 0, 33]:
@@ -207,5 +208,27 @@ def test_v3_full_frame_transaction():
         writes = [p for p in hid.writes if p[0] == 7]
         assert [p[2] for p in writes] == [32]+[33]*10+[34,17]
         assert all(p[5] <= 8 for p in writes if p[2] == 33)
+    finally:
+        d.close()
+
+
+def test_v4_offloads_and_freezes_without_streaming():
+    hid = FakeHID(4)
+    d = Device(hid)
+    d.start()
+    try:
+        wait_for(lambda: d.snapshot()['connected'])
+        d.submit_native((1,45,80,0,120,200,80))
+        d.submit_frame([[255,0,0] for _ in range(77)])
+        d.set_sync(True)
+        wait_for(lambda: d.snapshot()['native_effect'])
+        assert any(r[:3] == [7,0,48] for r in hid.writes)
+        assert not any(r[:3] == [7,0,33] for r in hid.writes)
+        d.set_sync(False)
+        wait_for(lambda: not d.snapshot()['native_effect'])
+        assert any(r[:3] == [7,0,49] for r in hid.writes)
+        d.submit_native(None)
+        d.set_sync(True)
+        wait_for(lambda: any(r[:3] == [7,0,34] for r in hid.writes))
     finally:
         d.close()

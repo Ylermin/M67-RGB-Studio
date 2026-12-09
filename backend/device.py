@@ -30,6 +30,9 @@ class Device:
         self.sequence = 0
         self.frame_count = 0
         self.v3 = False
+        self.v4 = False
+        self.native_target = None
+        self.native_sent = None
         self.v2_frame = None
         self.generation = 0
         self.status = dict(connected=False, firmware=None, firmware_status='offline' if offline else 'searching', message='Offline preview' if offline else 'Searching for M67…',
@@ -42,12 +45,17 @@ class Device:
 
     def snapshot(self):
         with self.lock:
-            return dict(self.status, sync=self.sync, queued=self.commands.qsize())
+            return dict(self.status, sync=self.sync, queued=self.commands.qsize(), native_effect=self.native_sent is not None)
 
     def submit_frame(self, colors, ceiling=100, brightness=1):
         frame = limited(colors, ceiling, brightness)
         with self.lock:
             self.target = frame
+        self.wake.set()
+
+    def submit_native(self, params):
+        with self.lock:
+            self.native_target = params
         self.wake.set()
 
     def set_sync(self, enabled):
@@ -70,7 +78,7 @@ class Device:
 
     def _send(self, *data):
         if data[0] == 7 and not self.verified:
-            raise ProtocolError('Writes require verified V2/V3 firmware')
+            raise ProtocolError('Writes require verified V2/V3/V4 firmware')
         started = time.perf_counter()
         payload = packet(*data)
         if self.handle.write(payload) != len(payload):
@@ -95,10 +103,12 @@ class Device:
         try:
             info = self._send(8, 0, 16)
         except CommandRejected as exc:
-            raise FirmwareRequired('Firmware RGB Studio V2/V3 non détecté. Ouvrez l’assistant si votre M67 est compatible.') from exc
-        if info[4] != 77 or not (info[3] == 2 or (info[3] == 3 and info[6] == 1)):
-            raise FirmwareRequired('Firmware RGB Studio V2/V3 non détecté. Ouvrez l’assistant si votre M67 est compatible.')
-        self.v3 = info[3] == 3
+            raise FirmwareRequired('Firmware RGB Studio V2/V3/V4 non détecté. Ouvrez l’assistant si votre M67 est compatible.') from exc
+        if info[4] != 77 or not (info[3] == 2 or (info[3] == 3 and info[6] == 1) or (info[3] == 4 and info[6] == 3)):
+            raise FirmwareRequired('Firmware RGB Studio V2/V3/V4 non détecté. Ouvrez l’assistant si votre M67 est compatible.')
+        self.v3 = info[3] in (3, 4)
+        self.v4 = info[3] == 4
+        self.native_sent = None
         self.v2_frame = None
         self.verified = True
         self.mode = bool(info[5])
@@ -114,6 +124,7 @@ class Device:
                 pass
         self.handle = None
         self.verified = False
+        self.native_sent = None
         self.mode = None
         self.owns_mode = False
         self.sent = [None] * 77
@@ -128,6 +139,9 @@ class Device:
 
     def _control(self, name, value):
         if name == 'read':
+            if self.v4 and self.native_sent is not None:
+                self._send(7, 0, 49)
+                self.native_sent = None
             colors = []
             for i in range(77):
                 if self.stop_event.is_set():
@@ -141,6 +155,7 @@ class Device:
         elif name == 'native':
             self._send(7, 0, 17, 0)
             self.mode = False
+            self.native_sent = None
             self.owns_mode = False
             if value:
                 for param, values in value:
@@ -193,7 +208,24 @@ class Device:
                     target = self.target
                     active = self.sync
                     generation = self.generation
-                if active and target is not None and self.v3:
+                    native_target = self.native_target
+                if self.v4 and not active and self.native_sent is not None:
+                    self._send(7, 0, 49)
+                    self.native_sent = None
+                    self.sent = [None] * 77
+                if self.v4 and active and native_target is not None:
+                    if self.native_sent != native_target:
+                        self._send(7, 0, 48, *native_target)
+                        self.native_sent = native_target
+                        self.mode = True
+                        self.owns_mode = True
+                        self.status["custom"] = True
+                        self.sent = [None] * 77
+                    self.status["pending"] = 0
+                elif active and target is not None and self.v3:
+                    if self.native_sent is not None:
+                        self._send(7, 0, 48, 0, 0, 0, 0, 0, 0, 0)
+                        self.native_sent = None
                     if self.sent != target:
                         self.sequence = (self.sequence + 1) % 256
                         seq = self.sequence
@@ -249,7 +281,7 @@ class Device:
                             self.status['custom'] = True
                 if now - heartbeat >= 2:
                     info = self._send(8, 0, 16)
-                    if info[3:5] != [3 if self.v3 else 2, 77]:
+                    if info[3:5] != [4 if self.v4 else 3 if self.v3 else 2, 77]:
                         raise ProtocolError('Firmware identity changed')
                     heartbeat = now
                 if now - sample >= 1:

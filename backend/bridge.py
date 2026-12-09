@@ -80,7 +80,7 @@ class Bridge:
                 return dict(ok=True, profile=c.update(data, persist=name == 'update'))
             if name == 'sync':
                 if data and not c.device.snapshot()['connected']:
-                    raise ValueError('Firmware V2/V3 non vérifié. Connectez un clavier compatible avant de synchroniser.')
+                    raise ValueError('Firmware V2/V3/V4 non vérifié. Connectez un clavier compatible avant de synchroniser.')
                 c.device.set_sync(bool(data))
             elif name == 'play':
                 if data and c.profile['effect'] in AUDIO and not c.audio_allowed:

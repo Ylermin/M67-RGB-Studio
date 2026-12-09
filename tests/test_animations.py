@@ -32,3 +32,10 @@ def test_reactive_fades_without_history():
 
 def test_direction_changes_wave():
     assert render('horizontal', .5, MAPPING, BASE, direction=1) != render('horizontal', .5, MAPPING, BASE, direction=-1)
+
+
+def test_all_audio_effects_accept_live_bands():
+    from backend.animations import AUDIO
+    for effect in AUDIO:
+        level = .5 if effect == 'music' else [.4,.3,.2]
+        assert any(sum(c)>0 for c in render(effect,.5,MAPPING,BASE,level=level)), effect

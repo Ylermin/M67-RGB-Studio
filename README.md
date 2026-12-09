@@ -1,4 +1,4 @@
-# M67 RGB Studio Smooth v1.3.0
+# M67 RGB Studio Ultra Smooth v1.4.0
 
 A local Windows lighting studio for the XVX M67 Jadestone, powered by the existing custom **RGB V2** QMK firmware. Python 3.13, PyWebView/WebView2, SVG and HIDAPI. French desktop interface; English project documentation.
 
@@ -14,7 +14,7 @@ A local Windows lighting studio for the XVX M67 Jadestone, powered by the existi
 4. Close VIA and other keyboard RGB applications. Connect one M67 running the verified custom V2 firmware.
 5. Edit in local preview, then click **Synchroniser** to begin physical updates. Sync is off at every launch. Suspend stops future updates and leaves the current colors; **Revenir aux effets QMK** restores native lighting.
 
-The app automatically detects and reconnects the Raw HID interface. It checks supported firmware version (2 or experimental 3) and LED count 77 before allowing writes. A wrong firmware, missing device or communication failure is surfaced in **Périphérique**. Offline editing does not pretend a keyboard is connected.
+The app automatically detects and reconnects the Raw HID interface. It checks supported firmware version (2, experimental 3 or experimental 4) and LED count 77 before allowing writes. A wrong firmware, missing device or communication failure is surfaced in **Périphérique**. Offline editing does not pretend a keyboard is connected.
 
 ### From source
 
@@ -119,3 +119,6 @@ The optional, silent 2.8-second local MP4 intro uses original motion graphics an
 
 ## Guided installation (v1.3.0, local test)
 The guided installer uses `resources/firmware/xvx_m67_rgb_v2.bin` when present, verifies its SHA-256, requires explicit hardware and recovery confirmation, then uses the locally installed QMK Toolbox WB32 utility. The firmware is never flashed at startup. The local test archive includes the owner's verified binary; public source distribution excludes it until the complete corresponding QMK source is available. USB DFU identity alone cannot establish PCB compatibility. Windows installation and physical recovery remain unvalidated.
+
+## V1.4.0 — experimental autonomous firmware effects
+The V4 source adds eight on-device effects (rainbow, horizontal, vertical, breathing, ocean, aurora, plasma, scanner). They are approximations of the host effects, not pixel-identical. The app transmits parameters once on change, not RGB frames. Breathing and scanner use the first profile color. Other effects continue to stream using V2 or V3 transport. V4 requests a 4 ms QMK LED flush interval (250 Hz nominal scheduling target); actual physical frequency is unmeasured and depends on QMK, the MCU and WS2812 driver. No 240 Hz claim. The V4 binary is NOT included or installed by the V2 assistant. See [V4 build and test](docs/v4.md). The introduction now uses SVG/CSS, no video decoder. Host generation targets 120 Hz, not a physical refresh guarantee.

@@ -94,6 +94,11 @@ class Controller:
                             self.visual_test = i
                             colors = [[255, 255, 255] if j == i else [0, 0, 0] for j in range(77)]
                     self.preview = colors
+                    native_ids = {'rainbow':1,'horizontal':2,'vertical':3,'breathing':4,'ocean':5,'aurora':6,'plasma':7,'scanner':8}
+                    native_id = native_ids.get(effect) if self.visual_test is None else None
+                    # Native variants use one fixed palette color for breathing/scanner.
+                    params = (native_id, round(p['speed']*45), round(p['ceiling']*p['brightness']*p['intensity']), int(p['direction']<0), *p['colors'][0]) if native_id else None
+                    self.device.submit_native(params)
                     self.device.submit_frame(colors, p['ceiling'], p['brightness'])
                 if self.auto_profiles and began - checked > 1:
                     checked = began
@@ -109,8 +114,8 @@ class Controller:
                 self.error = str(exc)
                 self.playing = False
             latency = self.device.snapshot()['latency_ms'] / 1000
-            interval = 1 / 60
-            self.stop_event.wait(max(.005, interval - (time.monotonic() - began)))
+            interval = 1 / 120
+            self.stop_event.wait(max(.001, interval - (time.monotonic() - began)))
 
     def close(self):
         self.stop_event.set()

@@ -53,6 +53,7 @@ class Audio:
             if engine:
                 engine.terminate()
             self.level = 0
+            self.bands = [0., 0., 0.]
             self.enabled = False
 
     def stop(self):
@@ -61,4 +62,5 @@ class Audio:
             self.thread.join(2)
         self.enabled = False
         self.level = 0
+        self.bands = [0., 0., 0.]
         self.status = 'Audio capture off'
