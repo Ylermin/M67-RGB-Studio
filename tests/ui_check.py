@@ -1,0 +1,114 @@
+"""Real frontend + real offline backend in Edge. No simulated HID connection.
+Run manually: python tests/ui_check.py [--screenshots]
+"""
+import json
+from pathlib import Path
+import sys
+import tempfile
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from playwright.sync_api import sync_playwright
+from backend.controller import Controller
+from backend.bridge import Bridge
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run():
+    with tempfile.TemporaryDirectory() as temp:
+        c = Controller(ROOT / 'resources', Path(temp), offline=True)
+        bridge = Bridge(c)
+        try:
+            with sync_playwright() as pw:
+                browser = pw.chromium.launch(channel='msedge', headless=True)
+                page = browser.new_page(viewport=dict(width=1440, height=920), device_scale_factor=1)
+                errors = []
+                page.on('pageerror', lambda e: errors.append(str(e)))
+                page.expose_function('_bootstrap', bridge.bootstrap)
+                page.expose_function('_state', bridge.state)
+                page.expose_function('_action', bridge.action)
+                page.add_init_script('window.pywebview={api:{bootstrap:()=>window._bootstrap(),state:()=>window._state(),action:(n,d)=>window._action(n,d)}}')
+                page.goto((ROOT / 'frontend' / 'index.html').as_uri())
+                page.wait_for_function('window.studioReady === true')
+                assert page.locator('.key').count() == 67
+                assert page.locator('.extra-led').count() == 10
+                assert page.locator('#connection').inner_text() == 'Mode aperçu · clavier hors ligne'
+                box0 = page.locator('#key-0').bounding_box()
+                box2 = page.locator('#key-2').bounding_box()
+                page.mouse.move(box0['x'] - 3, box0['y'] - 3)
+                page.mouse.down()
+                page.mouse.move(box2['x'] + box2['width'] + 2, box2['y'] + box2['height'] + 2, steps=8)
+                page.mouse.up()
+                assert page.locator('#selection-count').inner_text() == '3'
+                page.locator('#key-29').click()
+                page.locator('#key-33').click(modifiers=['Control'])
+                page.locator('#key-34').click(modifiers=['Control'])
+                page.locator('#key-35').click(modifiers=['Control'])
+                assert page.locator('#selection-count').inner_text() == '4'
+                if '--screenshots' in sys.argv:
+                    (ROOT / 'docs' / 'screenshots').mkdir(exist_ok=True)
+                    page.screenshot(path=str(ROOT / 'docs/screenshots/editor.png'), full_page=True)
+                before = page.evaluate('window.studioProfileForClose().colors[29]')
+                page.locator('#fill').click()
+                assert page.evaluate('window.studioProfileForClose().colors[29]') == [178, 255, 119]
+                page.locator('#undo').click()
+                assert page.evaluate('window.studioProfileForClose().colors[29]') == before
+                page.locator('#redo').click()
+                assert page.evaluate('window.studioProfileForClose().colors[29]') == [178, 255, 119]
+                page.locator('[data-tool="picker"]').click()
+                page.locator('#key-0').click()
+                assert page.locator('#hex').input_value() == '#413569'
+                page.locator('#hex').fill('#ff0000')
+                page.locator('#hex').press('Tab')
+                page.locator('[data-tool="brush"]').click()
+                page.locator('#key-1').click()
+                assert page.evaluate('window.studioProfileForClose().colors[1]') == [255, 0, 0]
+                page.locator('[data-tool="select"]').click()
+                page.locator('#select-extras').click()
+                assert page.locator('#selection-count').inner_text() == '10'
+                page.locator('#fill').click()
+                assert page.evaluate('window.studioProfileForClose().colors[13]') == [255, 0, 0]
+                page.locator('.nav[data-view="animations"]').click()
+                page.locator('#add-frame').click()
+                page.locator('#frame-time').fill('2')
+                page.locator('#add-frame').click()
+                assert page.locator('.frame').count() == 2
+                page.locator('[data-effect="horizontal"]').click()
+                page.locator('#play').click()
+                page.wait_for_function('document.querySelector("#play").textContent === "Arrêter"')
+                page.wait_for_timeout(300)
+                assert c.playing
+                if '--screenshots' in sys.argv:
+                    page.screenshot(path=str(ROOT / 'docs/screenshots/animations.png'), full_page=True)
+                page.locator('#play').click()
+                page.locator('.nav[data-view="profiles"]').click()
+                page.locator('#duplicate').click()
+                page.wait_for_function('document.querySelectorAll(".profile-card").length===2')
+                page.locator('#profile-name').fill('Night shift')
+                page.locator('#profile-name').press('Tab')
+                page.wait_for_timeout(700)
+                assert c.profile['name'] == 'Night shift'
+                page.locator('#application').fill('game.exe')
+                page.locator('#application').press('Tab')
+                page.wait_for_timeout(700)
+                assert c.profile['application'] == 'game.exe'
+                if '--screenshots' in sys.argv:
+                    page.screenshot(path=str(ROOT / 'docs/screenshots/profiles.png'), full_page=True)
+                page.locator('.nav[data-view="device"]').click()
+                page.locator('#diagnostic').click()
+                page.wait_for_function('document.querySelector("#toast").textContent.includes("Connect")')
+                assert not c.device.snapshot()['connected']
+                page.set_viewport_size(dict(width=1024, height=720))
+                assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                page.locator('.nav[data-view="editor"]').click()
+                assert page.locator('.key').count() == 67
+                if '--screenshots' in sys.argv:
+                    page.screenshot(path=str(ROOT / 'docs/screenshots/compact.png'), full_page=True)
+                assert not errors, errors
+                browser.close()
+                print('UI PASS: real offline backend; 67+10 layout, multi-select, paint, undo/redo, picker, brush, extras, timeline, animation, profiles, autosave, errors, 1024px layout. No JS errors.')
+        finally:
+            c.close()
+
+
+if __name__ == '__main__':
+    run()

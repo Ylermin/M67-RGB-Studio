@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "led_count": 77,
+  "custom": 1,
+  "reads": 20,
+  "mean_ms": 2.202149999948233,
+  "min_ms": 1.9718999992619501,
+  "max_ms": 4.025799999908486,
+  "commands_per_second": 454.10167337534114,
+  "physical_verified": false
+}

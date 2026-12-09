@@ -1,0 +1,21 @@
+name: Windows build and tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: python tests/ui_check.py
+      - run: python -m PyInstaller --noconfirm M67-RGB-Studio-Next.spec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: M67-RGB-Studio-Next-Windows-x64
+          path: dist/M67-RGB-Studio-Next

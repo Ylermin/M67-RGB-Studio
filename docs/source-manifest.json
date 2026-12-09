@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-09",
+  "qmk_checkout_commit": "37ae0396e055f85afff615c05c38d4902e17f878",
+  "original_archive_sha256": "920a96d93baadb98ed3be407ef59180254544d883fa1c7fa8176e6aa74d7cedc",
+  "official_mapping_semantically_identical": true,
+  "files": {
+    "resources/keyboard.json": {
+      "sha256": "a865f9eb468f658c4f7f2d08d5c9f81e261976e94abe534e1a3ff700e1615903",
+      "original_qmk_relative_path": "keyboards/xvx/m67/keyboard.json",
+      "byte_identical_to_original": true
+    },
+    "firmware/keymap.c": {
+      "sha256": "f2fe437f223ae0ca9105ec4b3cc8b5e062b2d8460de117f797bd9bded9b00cd2",
+      "original_qmk_relative_path": "keyboards/xvx/m67/keymaps/rgb_v2/keymap.c",
+      "byte_identical_to_original": true
+    },
+    "firmware/rules.mk": {
+      "sha256": "c694b71bc1323fe6d0c312d9d2c0fbc039eb4a08bef54b99ec8fa99c9930ed6a",
+      "original_qmk_relative_path": "keyboards/xvx/m67/keymaps/rgb_v2/rules.mk",
+      "byte_identical_to_original": true
+    }
+  },
+  "firmware_binary_distributed": false
+}
