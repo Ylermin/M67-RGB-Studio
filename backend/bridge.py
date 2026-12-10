@@ -18,6 +18,12 @@ class Bridge:
         from .firmware_install import Installer
         self._installer = Installer()
 
+    def latest_firmware_release(self):
+        if self._controller.device.offline:
+            return dict(version=0)
+        from .firmware_updates import check_release
+        return dict(version=check_release())
+
     def firmware_preflight(self, version=2):
         from .firmware_install import checked_image, tool_path, dfu_count, image_name
         import sys
