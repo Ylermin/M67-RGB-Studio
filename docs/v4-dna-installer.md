@@ -9,3 +9,7 @@ The device panel opens the firmware wizard. Select V2 (recovery) or V4 DNA (expe
 After flashing, verify identity V4 / 77 LEDs / capability byte 3 / DNA marker D9, key operation, sleep/resume, brightness and recovery. DNA Helix uses native opcode 0x30 effect 9 only when the marker is present; older firmware uses the software preview/streaming fallback. Physical frame rate remains unmeasured.
 
 Before any public release, validate the actual keyboard and record the precise QMK commit, submodule revisions, local modifications, and toolchain used for this binary. Provide corresponding complete QMK sources and license notices along with the binary and executable. The existing stable release workflow is intentionally unchanged pending those checks.
+
+## Update discovery
+
+On connection, a verified lower firmware version triggers an optional update banner whenever a newer hash-verified bundled image is available. The wizard preselects the newer version. Later hides the offer until reconnection; the device panel remains available. A startup request to the public GitHub releases API checks firmware asset version numbers for releases containing the Windows application. When a newer version is not bundled, users are directed to the Releases page to obtain an updated application; arbitrary downloaded firmware is never flashed. Network failure does not block the studio. The current experimental branch is not itself a public release.
