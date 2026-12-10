@@ -12,9 +12,22 @@ jobs:
           python-version: '3.13'
           cache: pip
       - run: python -m pip install -r requirements-dev.txt
+      - name: Verify experimental V4 image when present
+        shell: pwsh
+        run: |
+          if (Test-Path resources/firmware/xvx_m67_rgb_v4_dna.bin) {
+            python -c "from backend.firmware_install import checked_image; checked_image('resources/firmware/xvx_m67_rgb_v4_dna.bin', 4)"
+            if ($LASTEXITCODE -ne 0) { throw 'V4 image validation failed' }
+          }
       - run: python -m pytest -q
       - run: python tests/ui_check.py
       - run: python -m PyInstaller --noconfirm M67-RGB-Studio.spec
+      - run: python -m PyInstaller --noconfirm --clean M67-RGB-Studio-Onefile.spec
+      - uses: actions/upload-artifact@v4
+        with:
+          name: M67-RGB-Studio-Standalone-Experimental
+          path: dist/M67-RGB-Studio.exe
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: M67-RGB-Studio-Windows-x64
