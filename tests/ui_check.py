@@ -125,7 +125,7 @@ def run():
                     assert page.locator('.extra-led').count() == 10
                 page.locator('#locale-select').select_option('zh-CN')
                 page.wait_for_function('document.documentElement.lang === "zh-CN"')
-                assert page.locator('#fw-write').inner_text() == '确认并安装 V2'
+                assert page.locator('#fw-write').inner_text() == '确认并安装'
                 page.wait_for_timeout(300)
                 assert bridge.locale_status() == 'zh-CN'
                 page.locator('#locale-select').select_option('fr')
