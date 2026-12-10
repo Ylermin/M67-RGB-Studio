@@ -21,6 +21,7 @@ EXTRA = {
     'meteor': 'Meteor Shower',
     'particles': 'Particle Flow',
     'scanner': 'Scanner',
+    'dna': 'DNA Helix',
     'snake': 'Snake',
     'matrix': 'Matrix Rain',
     'glitch': 'Digital Glitch',
@@ -73,6 +74,19 @@ def render(effect, t, mapping, base, speed=1, direction=1, intensity=1, frames=N
                 return [[round(a + (b - a) * f) for a, b in zip(c, d)] for c, d in zip(left['colors'], right['colors'])]
             left = right
         return left['colors']
+    if effect == 'dna':
+        result = []
+        p = t * (round(speed * 45) + 1) * 1000 / (512 * 256) * direction
+        for k in mapping:
+            x, y = k['px'], k['py']
+            a = 10 + 51 * (.5 - .5 * math.cos(math.tau * ((x-7)*1.5/210 + p)))
+            z = 71-a
+            wa, wz = max(0, 1-abs(y-a)/16), max(0, 1-abs(y-z)/16)
+            rung = 25/255 if ((x+7)//14)%3==1 and min(a,z)<y<max(a,z) else 0
+            den = max(1,wa+wz+rung)
+            result.append([round(max(0,min(1,intensity))*v/den) for v in
+                           (255*wz+100*rung,234*wa+22*wz+100*rung,255*wa+141*wz+180*rung)])
+        return result
     result = []
     for k, color in zip(mapping, base):
         x, y, i = k['px'] / 224, k['py'] / 72, k['index']
