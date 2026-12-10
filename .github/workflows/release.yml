@@ -5,20 +5,40 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag (for example v1.4.2)'
+        description: 'Release tag (for example v1.5.0)'
         required: true
         type: string
 permissions:
   contents: write
 jobs:
+  firmware-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require exact V2 image and package corresponding QMK source
+        run: |
+          test -f resources/firmware/xvx_m67_rgb_v2.bin || { echo 'Verified V2 binary missing. Do not publish this release.'; exit 1; }
+          bash firmware/package-v2-source.sh "$RUNNER_TEMP/QMK-M67-V2-Sources.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QMK-M67-V2-Sources
+          path: ${{ runner.temp }}/QMK-M67-V2-Sources.tar.gz
+          if-no-files-found: error
+          compression-level: 0
   release:
+    needs: firmware-source
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: QMK-M67-V2-Sources
+          path: release-assets
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
       - run: python -m pip install -r requirements-dev.txt
+      - run: python -c "from backend.firmware_install import checked_image; checked_image('resources/firmware/xvx_m67_rgb_v2.bin')"
       - run: python -m pytest -q
       - run: python tests/ui_check.py
       - run: python -m PyInstaller --noconfirm --clean M67-RGB-Studio-Onefile.spec
@@ -36,10 +56,12 @@ jobs:
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid release tag' }
+          $assets = @('dist/M67-RGB-Studio.exe', 'resources/firmware/xvx_m67_rgb_v2.bin', 'release-assets/QMK-M67-V2-Sources.tar.gz')
+          foreach ($file in $assets) { if (!(Test-Path $file -PathType Leaf)) { throw "Missing $file" } }
           gh release view "$env:RELEASE_TAG" --json tagName
           if ($LASTEXITCODE -eq 0) {
-            gh release upload "$env:RELEASE_TAG" dist/M67-RGB-Studio.exe --clobber
+            gh release upload "$env:RELEASE_TAG" @assets --clobber
           } else {
-            gh release create "$env:RELEASE_TAG" dist/M67-RGB-Studio.exe --target "$env:GITHUB_SHA" --title "M67 RGB Studio $env:RELEASE_TAG" --generate-notes --prerelease
+            gh release create "$env:RELEASE_TAG" @assets --target "$env:GITHUB_SHA" --title "M67 RGB Studio $env:RELEASE_TAG" --generate-notes --prerelease
           }
           if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }
