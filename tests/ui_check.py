@@ -20,7 +20,7 @@ def run():
         try:
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(channel='msedge', headless=True)
-                page = browser.new_page(viewport=dict(width=1440, height=920), device_scale_factor=1)
+                page = browser.new_page(viewport=dict(width=1440, height=920), device_scale_factor=1, locale='fr-FR')
                 errors = []
                 page.on('pageerror', lambda e: errors.append(str(e)))
                 page.expose_function('_bootstrap', bridge.bootstrap)
@@ -28,7 +28,8 @@ def run():
                 page.expose_function('_action', bridge.action)
                 page.expose_function('_tray_status', bridge.tray_status)
                 page.expose_function('_startup_status', bridge.startup_status)
-                page.add_init_script('window.pywebview={api:{bootstrap:()=>window._bootstrap(),state:()=>window._state(),action:(n,d)=>window._action(n,d),tray_status:()=>window._tray_status(),startup_status:()=>window._startup_status()}}')
+                page.expose_function('_set_locale', bridge.set_locale)
+                page.add_init_script('window.pywebview={api:{bootstrap:()=>window._bootstrap(),state:()=>window._state(),action:(n,d)=>window._action(n,d),tray_status:()=>window._tray_status(),startup_status:()=>window._startup_status(),set_locale:(code)=>window._set_locale(code)}}')
                 page.goto((ROOT / 'frontend' / 'index.html').as_uri())
                 page.wait_for_function('window.studioReady === true')
                 # The startup overlay intercepts pointer input until it closes.
@@ -109,6 +110,27 @@ def run():
                 assert page.locator('.key').count() == 67
                 if '--screenshots' in sys.argv:
                     page.screenshot(path=str(ROOT / 'docs/screenshots/compact.png'), full_page=True)
+                # Verify each catalog and live language switch without changing keyboard data.
+                rows = page.evaluate('window.M67_LOCALES')
+                assert len(rows) >= 20
+                assert len({row[0] for row in rows}) == len(rows)
+                assert all(len(row) == len(rows[0]) for row in rows)
+                assert page.locator('#locale-select option').count() == len(rows)
+                for row in rows:
+                    page.evaluate('(code)=>window.M67I18n.apply(code)', row[0])
+                    assert page.locator('html').get_attribute('lang') == row[0]
+                    assert row[2] in page.locator('.nav[data-view="editor"]').inner_text()
+                    assert page.locator('#select-all').inner_text().strip() == row[15]
+                    assert page.locator('#key-29').count() == 1
+                    assert page.locator('.extra-led').count() == 10
+                page.locator('#locale-select').select_option('zh-CN')
+                page.wait_for_function('document.documentElement.lang === "zh-CN"')
+                assert page.locator('#fw-write').inner_text() == '确认并安装 V2'
+                page.wait_for_timeout(300)
+                assert bridge.locale_status() == 'zh-CN'
+                page.locator('#locale-select').select_option('fr')
+                page.wait_for_timeout(300)
+                assert bridge.locale_status() == 'fr'
                 assert not errors, errors
                 browser.close()
                 print('UI PASS: real offline backend; 67+10 layout, multi-select, paint, undo/redo, picker, brush, extras, timeline, animation, profiles, autosave, errors, 1024px layout. No JS errors.')
