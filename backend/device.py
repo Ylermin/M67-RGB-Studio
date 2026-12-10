@@ -31,6 +31,7 @@ class Device:
         self.frame_count = 0
         self.v3 = False
         self.v4 = False
+        self.v4_dna = False
         self.native_target = None
         self.native_sent = None
         self.v2_frame = None
@@ -108,6 +109,7 @@ class Device:
             raise FirmwareRequired('Firmware RGB Studio V2/V3/V4 non détecté. Ouvrez l’assistant si votre M67 est compatible.')
         self.v3 = info[3] in (3, 4)
         self.v4 = info[3] == 4
+        self.v4_dna = self.v4 and info[7] == 0xD9
         self.native_sent = None
         self.v2_frame = None
         self.verified = True
@@ -209,6 +211,8 @@ class Device:
                     active = self.sync
                     generation = self.generation
                     native_target = self.native_target
+                    if native_target and native_target[0] == 9 and not self.v4_dna:
+                        native_target = None
                 if self.v4 and not active and self.native_sent is not None:
                     self._send(7, 0, 49)
                     self.native_sent = None
