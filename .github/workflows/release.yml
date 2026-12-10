@@ -2,6 +2,8 @@ name: Windows release
 on:
   push:
     tags: ['v*']
+    branches: ['v4-dna-installer']
+    paths: ['.github/publish-v1.6.0']
   workflow_dispatch:
     inputs:
       tag:
@@ -34,12 +36,26 @@ jobs:
         run: |
           bash firmware/package-v2-source.sh "$RUNNER_TEMP/QMK-M67-V2-Sources.tar.gz"
           cp resources/firmware/xvx_m67_rgb_v2.bin "$RUNNER_TEMP/xvx_m67_rgb_v2.bin"
+      - name: Verify V4 and package reconstructed QMK source
+        if: ${{ hashFiles('resources/firmware/xvx_m67_rgb_v4_dna.bin') != '' }}
+        run: |
+          bash firmware/package-v4-source.sh "$RUNNER_TEMP/QMK-M67-V2-Sources.tar.gz" "$RUNNER_TEMP/QMK-M67-V4-Sources.tar.gz"
+          cp resources/firmware/xvx_m67_rgb_v4_dna.bin "$RUNNER_TEMP/xvx_m67_rgb_v4_dna.bin"
       - uses: actions/upload-artifact@v4
         with:
           name: QMK-M67-V2-Sources
           path: |
             ${{ runner.temp }}/QMK-M67-V2-Sources.tar.gz
             ${{ runner.temp }}/xvx_m67_rgb_v2.bin
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('resources/firmware/xvx_m67_rgb_v4_dna.bin') != '' }}
+        with:
+          name: QMK-M67-V4-Sources
+          path: |
+            ${{ runner.temp }}/QMK-M67-V4-Sources.tar.gz
+            ${{ runner.temp }}/xvx_m67_rgb_v4_dna.bin
           if-no-files-found: error
           compression-level: 0
   release:
@@ -51,6 +67,11 @@ jobs:
         with:
           name: QMK-M67-V2-Sources
           path: release-assets
+      - uses: actions/download-artifact@v4
+        if: ${{ hashFiles('resources/firmware/xvx_m67_rgb_v4_dna.bin') != '' }}
+        with:
+          name: QMK-M67-V4-Sources
+          path: release-assets
       - shell: pwsh
         run: |
           New-Item -ItemType Directory -Force resources/firmware | Out-Null
@@ -60,6 +81,9 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install -r requirements-dev.txt
       - run: python -c "from backend.firmware_install import checked_image; checked_image('resources/firmware/xvx_m67_rgb_v2.bin')"
+      - name: Verify bundled V4
+        if: ${{ hashFiles('resources/firmware/xvx_m67_rgb_v4_dna.bin') != '' }}
+        run: python -c "from backend.firmware_install import checked_image; checked_image('resources/firmware/xvx_m67_rgb_v4_dna.bin', 4)"
       - run: python -m pytest -q
       - run: python tests/ui_check.py
       - run: python -m PyInstaller --noconfirm --clean M67-RGB-Studio-Onefile.spec
@@ -74,15 +98,23 @@ jobs:
       - shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+          RELEASE_TAG: ${{ inputs.tag || (github.ref_type == 'branch' && 'v1.6.0') || github.ref_name }}
         run: |
           if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid release tag' }
           $assets = @('dist/M67-RGB-Studio.exe', 'resources/firmware/xvx_m67_rgb_v2.bin', 'release-assets/QMK-M67-V2-Sources.tar.gz')
+          if (Test-Path 'resources/firmware/xvx_m67_rgb_v4_dna.bin') {
+            $assets += @('resources/firmware/xvx_m67_rgb_v4_dna.bin', 'release-assets/QMK-M67-V4-Sources.tar.gz')
+          }
+          if ($env:RELEASE_TAG -eq 'v1.6.0' -and !(Test-Path 'resources/firmware/xvx_m67_rgb_v4_dna.bin')) { throw 'V4 required for v1.6.0' }
           foreach ($file in $assets) { if (!(Test-Path $file -PathType Leaf)) { throw "Missing $file" } }
           gh release view "$env:RELEASE_TAG" --json tagName
           if ($LASTEXITCODE -eq 0) {
             gh release upload "$env:RELEASE_TAG" @assets --clobber
           } else {
-            gh release create "$env:RELEASE_TAG" @assets --target "$env:GITHUB_SHA" --title "M67 RGB Studio $env:RELEASE_TAG" --generate-notes --prerelease
+            if ($env:RELEASE_TAG -eq "v1.6.0") {
+              gh release create "$env:RELEASE_TAG" @assets --target "$env:GITHUB_SHA" --title "M67 RGB Studio v1.6.0 - Native Engine Update" --notes-file docs/release-v1.6.0.md --prerelease
+            } else {
+              gh release create "$env:RELEASE_TAG" @assets --target "$env:GITHUB_SHA" --title "M67 RGB Studio $env:RELEASE_TAG" --generate-notes --prerelease
+            }
           }
           if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }
