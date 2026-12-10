@@ -6,6 +6,9 @@ from .profiles import validate
 from .animations import AUDIO, REACTIVE
 
 
+SUPPORTED_LOCALES = frozenset(('en', 'fr', 'zh-CN', 'zh-TW', 'ja', 'ko', 'es', 'de', 'it', 'pt-BR', 'ru', 'ar', 'tr', 'nl', 'pl', 'uk', 'hi', 'id', 'vi', 'th', 'sv'))
+
+
 class Bridge:
     def __init__(self, controller):
         self._controller = controller
@@ -42,9 +45,31 @@ class Bridge:
         except Exception as exc:
             return dict(ok=False, message=str(exc))
 
+    def locale_status(self):
+        path = self._controller.data_dir / 'locale.json'
+        try:
+            locale = json.loads(path.read_text(encoding='utf-8')).get('locale')
+            return locale if isinstance(locale, str) and locale in SUPPORTED_LOCALES else None
+        except (OSError, ValueError, AttributeError):
+            return None
+
+    def set_locale(self, locale):
+        if not isinstance(locale, str) or locale not in SUPPORTED_LOCALES:
+            return dict(ok=False, error='Unsupported locale')
+        path = self._controller.data_dir / 'locale.json'
+        try:
+            with self._controller.lock:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                tmp = path.with_suffix('.tmp')
+                tmp.write_text(json.dumps({'locale': locale}), encoding='utf-8')
+                tmp.replace(path)
+            return dict(ok=True, locale=locale)
+        except OSError as exc:
+            return dict(ok=False, error=str(exc))
+
     def bootstrap(self):
         c = self._controller
-        return dict(mapping=c.mapping, profiles=c.profiles.all(), state=c.state(), skip_intro=self._skip_intro)
+        return dict(mapping=c.mapping, profiles=c.profiles.all(), state=c.state(), skip_intro=self._skip_intro, locale=self.locale_status())
 
     def tray_status(self):
         return self._tray.status() if self._tray else dict(supported=False, enabled=False)
