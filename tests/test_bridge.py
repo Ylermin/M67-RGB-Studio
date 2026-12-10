@@ -55,3 +55,19 @@ def test_app_matching_preserves_privacy_and_sync_choices(tmp_path, monkeypatch):
         assert not c.device.sync and not c.audio_allowed and not c.reactive_allowed
     finally:
         c.close()
+
+
+def test_locale_persists_and_rejects_invalid_values(tmp_path):
+    c = Controller(Path(__file__).resolve().parents[1] / 'resources', tmp_path, offline=True)
+    try:
+        api = Bridge(c)
+        assert api.bootstrap()['locale'] is None
+        assert api.set_locale('zh-CN')['ok']
+        assert Bridge(c).bootstrap()['locale'] == 'zh-CN'
+        for invalid in ('../../test', '', None, [], 123):
+            assert not api.set_locale(invalid)['ok']
+        assert api.locale_status() == 'zh-CN'
+        (tmp_path / 'locale.json').write_text('{"locale":[]}', encoding='utf-8')
+        assert api.locale_status() is None
+    finally:
+        c.close()
