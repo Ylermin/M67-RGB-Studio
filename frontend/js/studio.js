@@ -2,7 +2,11 @@ let firmwareInstalling=false;
 'use strict';
 const $ = id => document.getElementById(id);
 const t = value => window.M67I18n?.tr(value) ?? value;
-let firmwareBundle=false, firmwareV4Bundle=false;
+let firmwareBundle=false, firmwareV4Bundle=false, remoteFirmware=0, deferredFirmware=null;
+const bundledFirmware=()=>firmwareV4Bundle?4:firmwareBundle?2:0;
+const updateAvailable=d=>d.connected&&Number.isInteger(d.firmware)&&bundledFirmware()>d.firmware;
+const remoteUpdateAvailable=d=>d.connected&&Number.isInteger(d.firmware)&&remoteFirmware>Math.max(d.firmware,bundledFirmware());
+const updateKey=d=>`${d.firmware}:${bundledFirmware()}:${remoteFirmware}`;
 const selectedFirmware=()=>Number($('fw-version').value);
 const bundleLabel=()=>selectedFirmware()===4?(firmwareV4Bundle?'V4 DNA · SHA-256 verified · experimental':'V4 DNA unavailable / invalid'):t(firmwareBundle?'V2 intégrée et vérifiée (SHA-256).':'Image V2 absente ou non valide ; installation désactivée.');
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -78,7 +82,7 @@ function wire(){document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{docu
  bind('native-apply',()=>action('native',Object.fromEntries(['effect','brightness','speed','hue','saturation'].map(k=>[k,Number($('native-'+k).value)]))));
  document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.ctrlKey&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click();}if(e.ctrlKey&&e.key.toLowerCase()==='y'){e.preventDefault();$('redo').click();}if(e.ctrlKey&&e.key.toLowerCase()==='a'){e.preventDefault();$('select-all').click();}if(e.key==='Escape'){selected.clear();drawSelection();}});
 }
-async function init(){if(window.studioReady)return;try{api=window.pywebview?.api;if(!api){$('connection').textContent=t('Ouvrez l’application Windows pour activer le studio');return;}const boot=await api.bootstrap();firmwareBundle=boot.firmware_bundle===true;firmwareV4Bundle=boot.firmware_v4_bundle===true;window.M67I18n?.apply(boot.locale||window.M67I18n.locale);$('fw-image-status').textContent=bundleLabel();window.studioIntroStart?.(boot.skip_intro);mapping=boot.mapping;profiles=boot.profiles;profile=clone(boot.state.profile);makeKeyboard();makeEffects();wire();setPaint(paint);receive(boot.state);window.studioReady=true;initStartup();initTray();let polling=false;setInterval(async()=>{if(polling)return;polling=true;try{receive(await api.state());}catch(e){$('connection').textContent=t('Connexion au moteur interrompue');}finally{polling=false;}},33);requestAnimationFrame(animatePreview);}catch(e){toast(e.message);$('connection').textContent=t('Échec du démarrage');}}
+async function init(){if(window.studioReady)return;try{api=window.pywebview?.api;if(!api){$('connection').textContent=t('Ouvrez l’application Windows pour activer le studio');return;}const boot=await api.bootstrap();firmwareBundle=boot.firmware_bundle===true;firmwareV4Bundle=boot.firmware_v4_bundle===true;window.M67I18n?.apply(boot.locale||window.M67I18n.locale);$('fw-image-status').textContent=bundleLabel();window.studioIntroStart?.(boot.skip_intro);mapping=boot.mapping;profiles=boot.profiles;profile=clone(boot.state.profile);makeKeyboard();makeEffects();wire();setPaint(paint);receive(boot.state);window.studioReady=true;initStartup();initTray();if(!boot.state.device.connected&&boot.state.device.firmware_status==='offline'){}else api.latest_firmware_release?.().then(r=>{if(Number.isInteger(r?.version)&&r.version>0){remoteFirmware=r.version;if(state)updateFirmwareNotice(state.device);}}).catch(()=>{});let polling=false;setInterval(async()=>{if(polling)return;polling=true;try{receive(await api.state());}catch(e){$('connection').textContent=t('Connexion au moteur interrompue');}finally{polling=false;}},33);requestAnimationFrame(animatePreview);}catch(e){toast(e.message);$('connection').textContent=t('Échec du démarrage');}}
 window.addEventListener('pywebviewready',init);if(window.pywebview?.api)init();
 window.studioProfileForClose=()=>profile?clone(profile):null;
 
@@ -89,17 +93,25 @@ async function initTray(){const el=$('tray-enable'),msg=$('tray-status');if(!el)
 let firmwareWizard=false;
 function updateFirmwareNotice(d){
  const required=d.firmware_status==='required', uncertain=d.firmware_status==='unverified';
- $('firmware-notice').classList.toggle('hidden',!required&&!uncertain&&!firmwareWizard&&!firmwareInstalling);
- $('firmware-notice-title').textContent=d.connected?t('Firmware V{version} détecté').replace('{version}',d.firmware):required?t('Firmware RGB Studio requis'):firmwareWizard?'Firmware V2 / V4':t('Connexion non vérifiée');
- $('firmware-notice-text').textContent=required?t('Le firmware RGB Studio n’est pas reconnu. Ouvrez l’assistant pour vérifier la compatibilité.'):d.connected?t('Firmware reconnu. Vous pouvez utiliser le studio.'):t('Fermez VIA et reconnectez le clavier si nécessaire. Un échec de lecture seul ne justifie pas un flashage.');
- $('firmware-install').classList.toggle('hidden',!required||firmwareWizard);
+ const update=updateAvailable(d), remote=remoteUpdateAvailable(d), offer=(update||remote)&&deferredFirmware!==updateKey(d);
+ if(!d.connected&&!firmwareWizard&&!firmwareInstalling)deferredFirmware=null;
+ $('firmware-notice').classList.toggle('hidden',!required&&!uncertain&&!offer&&!firmwareWizard&&!firmwareInstalling);
+ $('firmware-notice-title').textContent=firmwareWizard?'Firmware V2 / V4':offer?t('Mise à jour du firmware disponible'):d.connected?t('Firmware V{version} détecté').replace('{version}',d.firmware):required?t('Firmware RGB Studio requis'):t('Connexion non vérifiée');
+ $('firmware-notice-text').textContent=offer&&!firmwareWizard?(update?t('Firmware V{current} installé — V{target} disponible dans RGB Studio. La mise à jour est facultative.').replace('{current}',d.firmware).replace('{target}',bundledFirmware()):t('Firmware V{current} installé — V{target} disponible sur GitHub. Téléchargez le nouveau RGB Studio pour installer le firmware vérifié.').replace('{current}',d.firmware).replace('{target}',remoteFirmware)):required?t('Le firmware RGB Studio n’est pas reconnu. Ouvrez l’assistant pour vérifier la compatibilité.'):d.connected?t('Firmware reconnu. Vous pouvez utiliser le studio.'):t('Fermez VIA et reconnectez le clavier si nécessaire. Un échec de lecture seul ne justifie pas un flashage.');
+ $('firmware-install').classList.toggle('hidden',firmwareWizard||(!required&&!(offer&&update)));
+ $('firmware-install').textContent=offer&&update?t('Mettre à jour vers V{version}').replace('{version}',bundledFirmware()):t('Ouvrir l’assistant firmware');
+ $('firmware-later').classList.toggle('hidden',!offer||firmwareWizard);
+ $('firmware-later').textContent=t('Plus tard');
+ $('firmware-release').classList.toggle('hidden',!offer||!remote||firmwareWizard);
+ $('firmware-release').textContent=t('Télécharger la nouvelle version du logiciel');
  $('sync').disabled=!d.connected;
  for(const id of ['diagnostic','read','native','visual-test','native-read','native-apply']) $(id).disabled=!d.connected;
 }
 $('fw-version').onchange=()=>{$('fw-write').disabled=true;$('fw-check-result').textContent='';$('fw-image-status').textContent=bundleLabel();};
+ $('firmware-later').onclick=()=>{if(state){deferredFirmware=updateKey(state.device);updateFirmwareNotice(state.device);}};
  $('fw-upgrade').onclick=()=>$('firmware-install').onclick();
- $('firmware-install').onclick=()=>{firmwareWizard=true;$('firmware-notice').classList.remove('hidden');$('fw-version').value=firmwareV4Bundle?'4':'2';$('fw-image-status').textContent=bundleLabel();$('firmware-guide').classList.remove('hidden');$('firmware-install').classList.add('hidden');$('fw-write').disabled=true;};
-$('fw-cancel').onclick=()=>{if(firmwareInstalling)return;firmwareWizard=false;$('firmware-guide').classList.add('hidden');$('fw-write').disabled=true;};
+ $('firmware-install').onclick=()=>{firmwareWizard=true;$('firmware-notice').classList.remove('hidden');$('fw-version').value=String(bundledFirmware()||2);$('fw-image-status').textContent=bundleLabel();$('firmware-guide').classList.remove('hidden');$('firmware-install').classList.add('hidden');$('fw-write').disabled=true;};
+$('fw-cancel').onclick=()=>{if(firmwareInstalling)return;firmwareWizard=false;if(state)deferredFirmware=updateKey(state.device);$('firmware-guide').classList.add('hidden');$('fw-write').disabled=true;};
 $('fw-check').onclick=async()=>{ $('fw-write').disabled=true;try{const r=await api.firmware_preflight(selectedFirmware());$('fw-check-result').textContent=r.ok?(r.dfu===1?t('Un appareil WB32 DFU détecté. Vérifiez qu’il s’agit de votre M67.'):t('Il faut exactement un appareil WB32 DFU. Détectés : {count}').replace('{count}',r.dfu)):t(r.message);$('fw-write').disabled=!(r.ok&&r.dfu===1&&$('fw-revision').checked&&$('fw-recovery').checked);}catch(e){$('fw-check-result').textContent=String(e);}};
 for(const id of ['fw-revision','fw-recovery']) $(id).onchange=()=>{$('fw-write').disabled=true;};
 $('fw-write').onclick=async()=>{if(firmwareInstalling||!$('fw-revision').checked||!$('fw-recovery').checked)return;const version=selectedFirmware();if(!confirm(version===4?'Install experimental V4 DNA firmware? Keep the V2 recovery image. Do not disconnect the keyboard.':t('Autorisez-vous maintenant l’écriture du firmware V2 sur votre M67 ? Ne débranchez pas le clavier.')))return;firmwareInstalling=true;$('fw-write').disabled=true;try{const r=await api.install_firmware(true,true,true,version);$('firmware-result').textContent=t(r.message)+'\n'+(r.log||'');}catch(e){$('firmware-result').textContent=String(e);}finally{firmwareInstalling=false;}};
