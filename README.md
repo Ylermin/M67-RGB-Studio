@@ -1,6 +1,6 @@
-# M67 RGB Studio Ultra Smooth v1.4.0
+# M67 RGB Studio — International Edition v1.5.0
 
-A local Windows lighting studio for the XVX M67 Jadestone, powered by the existing custom **RGB V2** QMK firmware. Python 3.13, PyWebView/WebView2, SVG and HIDAPI. French desktop interface; English project documentation.
+A local Windows lighting studio for the XVX M67 Jadestone, powered by the existing custom **RGB V2** QMK firmware. Python 3.13, PyWebView/WebView2, SVG and HIDAPI. 21 selectable interface languages; English project documentation. Core menus, controls, headings and firmware safety guidance are translated; some advanced help, effect names and diagnostics fall back to English or their original text.
 
 **Unofficial project.** Not affiliated with XVX, QMK, Microsoft or VIA. The owner reports successful physical operation on **one M67 / KC65 REV1.0 revision only**. Other revisions and stock firmware are not supported. Firmware installation is optional and requires explicit confirmation, a locally bundled hash-checked V2 image and an installed WB32 utility. See docs/recovery.md.
 
@@ -8,10 +8,10 @@ A local Windows lighting studio for the XVX M67 Jadestone, powered by the existi
 
 ## Start on Windows
 
-1. Extract the Windows portable archive completely. Keep the executable and its `_internal` folder together.
-2. Run `M67-RGB-Studio.exe`. No Python installation is needed for this package.
+1. Download the standalone `M67-RGB-Studio.exe` from Releases once the firmware-enabled build has been published. No separate `_internal` directory or Python installation is needed. Older ZIP releases still require extraction.
+2. Run the executable.
 3. Microsoft **Edge WebView2 Evergreen Runtime** must be installed. It is an operating-system prerequisite, not embedded in the portable archive. Get it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).
-4. Close VIA and other keyboard RGB applications. Connect one M67 running the verified custom V2 firmware.
+4. Close VIA and other keyboard RGB applications. Connect one compatible M67. If stock firmware is detected, the guided V2 installer is available only if the verified image is bundled and all recovery/DFU requirements are met.
 5. Edit in local preview, then click **Synchroniser** to begin physical updates. Sync is off at every launch. Suspend stops future updates and leaves the current colors; **Revenir aux effets QMK** restores native lighting.
 
 The app automatically detects and reconnects the Raw HID interface. It checks supported firmware version (2, experimental 3 or experimental 4) and LED count 77 before allowing writes. A wrong firmware, missing device or communication failure is surfaced in **Périphérique**. Offline editing does not pretend a keyboard is connected.
@@ -32,9 +32,15 @@ Alternatively run `Lancer.bat`, which uses the packaged application if present o
 
 Profiles are stored in `%LOCALAPPDATA%\M67RGBStudioSmooth\profiles`, independently of the original v0.1 application. Use `--data-dir PATH` for an isolated collection. Only run one studio instance against the keyboard at a time.
 
+## International Edition (v1.5.0)
+
+Choose a language in the sidebar. The app detects the Windows/browser language on first launch, falls back to English where available, and saves your choice in the local app data directory. No online translation service is used. Supported locales: English, French, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, German, Italian, Brazilian Portuguese, Russian, Arabic, Turkish, Dutch, Polish, Ukrainian, Hindi, Indonesian, Vietnamese, Thai and Swedish. The main controls and safety wizard are translated in all 21 locales; advanced text and technical logs are not fully localized, and translations have not been independently reviewed by native speakers. Arabic text in the firmware wizard uses RTL direction; the keyboard remains in its physical layout.
+
+The first firmware-enabled release uses the manual Windows release workflow with the exact tested V2 image, verified against its SHA-256. It must build the pinned QMK source archive and pass tests before publishing the EXE, the BIN and the corresponding source archive. See [firmware provenance](docs/firmware.md). No automatic flash, no factory backup distribution, no V4 binary.
+
 ## Windows startup
 
-Open **Périphérique** and enable the Windows startup checkbox. The app registers only its own current-user startup entry; uncheck it to remove the entry. Lighting sync remains off on launch. Move the portable folder only after disabling startup, then enable it again.
+Open **Périphérique** and enable the Windows startup checkbox. The app registers only its own current-user startup entry; uncheck it to remove the entry. Lighting sync remains off on launch. Move the executable only after disabling startup, then enable it again.
 
 ## Notification area
 
@@ -108,7 +114,7 @@ See [validation](docs/validation.md) for what was actually executed and its limi
 
 Application: **GPL-2.0-or-later**, see [LICENSE](LICENSE). The copied QMK keymap retains its original copyright and SPDX notice. Credit to **jonylee1986 / jonylee@hfd** for the [XVX M67 QMK port](https://github.com/jonylee1986/qmk_firmware_master/tree/xvx_m67/keyboards/xvx/m67), the [QMK project](https://qmk.fm), and the developer of the supplied v0.1/V2 baseline. No personal authorship name is inferred for that baseline.
 
-See [third-party notices](THIRD_PARTY_NOTICES.md) and `licenses/` for bundled notices. Public source archives exclude firmware binaries and personal backups. The private local test archive includes only the custom V2 image. Firmware source snapshots are reference-only. Do not publish a factory backup without permission.
+See [third-party notices](THIRD_PARTY_NOTICES.md) and `licenses/` for bundled notices. The source repository excludes binary firmware and personal backups. Firmware-enabled releases must include the verified custom V2 binary and the reconstructed complete QMK source archive alongside the standalone EXE. Do not distribute factory backups.
 
 ## Smooth experimental edition
 See [LIRE-MOI-SMOOTH.md](LIRE-MOI-SMOOTH.md) for updated launch, V3 protocol and validation limits. Earlier screenshots and validation logs describe the original Next edition.
@@ -118,7 +124,7 @@ See [LIRE-MOI-SMOOTH.md](LIRE-MOI-SMOOTH.md) for updated launch, V3 protocol and
 The optional, silent 2.8-second local MP4 intro uses original motion graphics and can be skipped with Escape or the on-screen button. Windows startup and smoke tests skip it. The Credits page identifies project creator **twyr2 (Discord) / Ylermin (GitHub)** and acknowledges QMK, XVX, original contributors and AI-assisted development. No external video or audio is downloaded.
 
 ## Guided installation (v1.3.0, local test)
-The guided installer uses `resources/firmware/xvx_m67_rgb_v2.bin` when present, verifies its SHA-256, requires explicit hardware and recovery confirmation, then uses the locally installed QMK Toolbox WB32 utility. The firmware is never flashed at startup. The local test archive includes the owner's verified binary; public source distribution excludes it until the complete corresponding QMK source is available. USB DFU identity alone cannot establish PCB compatibility. Windows installation and physical recovery remain unvalidated.
+The guided installer uses `resources/firmware/xvx_m67_rgb_v2.bin` when present, verifies its SHA-256, requires explicit hardware and recovery confirmation, then uses the locally installed QMK Toolbox WB32 utility. The firmware is never flashed at startup. The V1.5 release workflow verifies the exact tested image and packages the recorded corresponding QMK source before embedding it in the executable. Source packaging and physical installation remain subject to validation. USB DFU identity alone cannot establish PCB compatibility. Windows installation and physical recovery remain unvalidated.
 
 ## V1.4.0 — experimental autonomous firmware effects
 The V4 source adds eight on-device effects (rainbow, horizontal, vertical, breathing, ocean, aurora, plasma, scanner). They are approximations of the host effects, not pixel-identical. The app transmits parameters once on change, not RGB frames. Breathing and scanner use the first profile color. Other effects continue to stream using V2 or V3 transport. V4 requests a 4 ms QMK LED flush interval (250 Hz nominal scheduling target); actual physical frequency is unmeasured and depends on QMK, the MCU and WS2812 driver. No 240 Hz claim. The V4 binary is NOT included or installed by the V2 assistant. See [V4 build and test](docs/v4.md). The introduction now uses SVG/CSS, no video decoder. Host generation targets 120 Hz, not a physical refresh guarantee.
