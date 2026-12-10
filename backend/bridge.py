@@ -18,30 +18,31 @@ class Bridge:
         from .firmware_install import Installer
         self._installer = Installer()
 
-    def firmware_preflight(self):
-        from .firmware_install import checked_image, tool_path, dfu_count
+    def firmware_preflight(self, version=2):
+        from .firmware_install import checked_image, tool_path, dfu_count, image_name
         import sys
         try:
             if self._controller.device.offline or sys.platform != 'win32':
                 raise ValueError('Assistant indisponible en mode hors ligne ou hors Windows.')
-            image = self._controller.resources / 'firmware' / 'xvx_m67_rgb_v2.bin'
+            image = self._controller.resources / 'firmware' / image_name(version)
             if not image.is_file():
-                raise ValueError('Image V2 non incluse dans cette distribution publique. Installation indisponible.')
-            checked_image(image)
+                raise ValueError(f'Image V{version} non incluse. Installation indisponible.')
+            checked_image(image, version)
             if not tool_path().is_file():
                 raise ValueError('Installez QMK Toolbox (pilote WB32 inclus), puis fermez-le.')
             return dict(ok=True, dfu=dfu_count(), status=self._controller.device.snapshot()['firmware_status'])
         except Exception as exc:
             return dict(ok=False, message=str(exc))
 
-    def install_firmware(self, confirmed, revision, recovery):
+    def install_firmware(self, confirmed, revision, recovery, version=2):
+        from .firmware_install import image_name
         try:
             if confirmed is not True or revision is not True or recovery is not True or self._controller.device.offline:
                 raise ValueError('Confirmation de la révision, de la récupération et du flashage requise.')
             if self._controller.device.snapshot()['connected']:
                 raise ValueError('Firmware compatible déjà installé.')
             self._controller.device.set_sync(False)
-            return self._installer.install(self._controller.resources / 'firmware' / 'xvx_m67_rgb_v2.bin', True)
+            return self._installer.install(self._controller.resources / 'firmware' / image_name(version), True, version)
         except Exception as exc:
             return dict(ok=False, message=str(exc))
 
@@ -67,10 +68,10 @@ class Bridge:
         except OSError as exc:
             return dict(ok=False, error=str(exc))
 
-    def firmware_bundle_status(self):
-        from .firmware_install import checked_image
+    def firmware_bundle_status(self, version=2):
+        from .firmware_install import checked_image, image_name
         try:
-            checked_image(self._controller.resources / 'firmware' / 'xvx_m67_rgb_v2.bin')
+            checked_image(self._controller.resources / 'firmware' / image_name(version), version)
             return True
         except (OSError, ValueError):
             return False
@@ -79,7 +80,7 @@ class Bridge:
         c = self._controller
         return dict(mapping=c.mapping, profiles=c.profiles.all(), state=c.state(),
                     skip_intro=self._skip_intro, locale=self.locale_status(),
-                    firmware_bundle=self.firmware_bundle_status())
+                    firmware_bundle=self.firmware_bundle_status(), firmware_v4_bundle=self.firmware_bundle_status(4))
 
     def tray_status(self):
         return self._tray.status() if self._tray else dict(supported=False, enabled=False)
