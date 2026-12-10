@@ -6,7 +6,8 @@ from backend.protocol import ProtocolError
 
 
 class FakeHID:
-    def __init__(self, version=2):
+    def __init__(self, version=2, dna=False):
+        self.dna = dna
         self.version = version
         self.present = True
         self.writes = []
@@ -38,7 +39,9 @@ class FakeHID:
                 if r[:3] == [8, 0, 16]:
                     r[3:6] = [parent.version, 77, int(parent.custom)]
                     if parent.version == 3: r[6] = 1
-                    if parent.version == 4: r[6] = 3
+                    if parent.version == 4:
+                        r[6] = 3
+                        if parent.dna: r[7] = 0xD9
                 elif r[:3] == [7, 0, 32]:
                     parent.seq = r[3]; parent.pending = [None]*77; parent.seen.clear()
                 elif r[:3] == [7, 0, 33]:
@@ -230,5 +233,20 @@ def test_v4_offloads_and_freezes_without_streaming():
         d.submit_native(None)
         d.set_sync(True)
         wait_for(lambda: any(r[:3] == [7,0,34] for r in hid.writes))
+    finally:
+        d.close()
+
+
+@pytest.mark.parametrize('dna', [True, False])
+def test_dna_native_only_with_capability(dna):
+    hid = FakeHID(4, dna=dna)
+    d = Device(hid)
+    d.submit_native((9,45,80,0,120,200,80))
+    d.submit_frame([[255,0,0] for _ in range(77)])
+    d.set_sync(True)
+    d.start()
+    try:
+        wait_for(lambda: any(p[:3] == [7,0,48] for p in hid.writes) if dna else any(p[:3] == [7,0,34] for p in hid.writes))
+        assert any(p[:4] == [7,0,48,9] for p in hid.writes) == dna
     finally:
         d.close()

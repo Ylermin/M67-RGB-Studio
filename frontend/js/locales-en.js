@@ -97,3 +97,12 @@ window.M67_ENGLISH_FALLBACK={
   "Réactif": "Reactive",
   "Musique": "Music"
 };
+
+Object.assign(window.M67_ENGLISH_FALLBACK, {
+  "Mise à jour du firmware disponible": "Firmware update available",
+  "Firmware V{current} installé — V{target} disponible dans RGB Studio. La mise à jour est facultative.": "Firmware V{current} installed — V{target} available in RGB Studio. Updating is optional.",
+  "Firmware V{current} installé — V{target} disponible sur GitHub. Téléchargez le nouveau RGB Studio pour installer le firmware vérifié.": "Firmware V{current} installed — V{target} available on GitHub. Download the new RGB Studio to install verified firmware.",
+  "Mettre à jour vers V{version}": "Update to V{version}",
+  "Plus tard": "Later",
+  "Télécharger la nouvelle version du logiciel": "Download the new application version"
+});

@@ -1,5 +1,5 @@
 /* Headings and firmware wizard controls. */
-window.M67_LOCALE_HEAD_KEYS=["ESPACE DE CRÉATION","VOTRE CLAVIER. VOTRE SIGNATURE.","La lumière, au détail près.","67 touches. 77 points de lumière. Un espace pour créer.","Le mouvement vous appartient.","Toutes vos signatures.","Connecté à votre création.","Créé par la communauté.","MOUVEMENT & RYTHME","Donnez vie à votre lumière.","VOTRE COLLECTION","Une ambiance pour chaque session.","Votre connexion, en clair.","Les personnes derrière la lumière.","CRÉATEUR DU PROJET","Firmware RGB Studio requis","Ouvrir l’assistant V2","Vérifier le mode DFU","Confirmer et installer V2"];
+window.M67_LOCALE_HEAD_KEYS=["ESPACE DE CRÉATION","VOTRE CLAVIER. VOTRE SIGNATURE.","La lumière, au détail près.","67 touches. 77 points de lumière. Un espace pour créer.","Le mouvement vous appartient.","Toutes vos signatures.","Connecté à votre création.","Créé par la communauté.","MOUVEMENT & RYTHME","Donnez vie à votre lumière.","VOTRE COLLECTION","Une ambiance pour chaque session.","Votre connexion, en clair.","Les personnes derrière la lumière.","CRÉATEUR DU PROJET","Firmware RGB Studio requis","Ouvrir l’assistant firmware","Vérifier le mode DFU","Confirmer et installer"];
 window.M67_LOCALE_HEAD={
   "en": [
     "CREATIVE SPACE",
@@ -18,9 +18,9 @@ window.M67_LOCALE_HEAD={
     "The people behind the light.",
     "PROJECT CREATOR",
     "RGB Studio firmware required",
-    "Open V2 wizard",
+    "Open wizard",
     "Check DFU mode",
-    "Confirm and install V2"
+    "Confirm and install"
   ],
   "zh-CN": [
     "创作空间",
@@ -39,9 +39,9 @@ window.M67_LOCALE_HEAD={
     "灯光背后的创作者。",
     "项目创建者",
     "需要 RGB Studio 固件",
-    "打开 V2 向导",
+    "打开 向导",
     "检查 DFU 模式",
-    "确认并安装 V2"
+    "确认并安装"
   ],
   "zh-TW": [
     "創作空間",
@@ -60,9 +60,9 @@ window.M67_LOCALE_HEAD={
     "燈光背後的創作者。",
     "專案建立者",
     "需要 RGB Studio 韌體",
-    "開啟 V2 精靈",
+    "開啟 精靈",
     "檢查 DFU 模式",
-    "確認並安裝 V2"
+    "確認並安裝"
   ],
   "ja": [
     "クリエイティブスペース",
@@ -81,9 +81,9 @@ window.M67_LOCALE_HEAD={
     "光を支える人々。",
     "プロジェクト作成者",
     "RGB Studio ファームウェアが必要",
-    "V2 ウィザードを開く",
+    "ウィザードを開く",
     "DFU モードを確認",
-    "確認して V2 をインストール"
+    "確認して をインストール"
   ],
   "ko": [
     "창작 공간",
@@ -102,9 +102,9 @@ window.M67_LOCALE_HEAD={
     "빛을 만든 사람들.",
     "프로젝트 제작자",
     "RGB Studio 펌웨어 필요",
-    "V2 마법사 열기",
+    "마법사 열기",
     "DFU 모드 확인",
-    "확인하고 V2 설치"
+    "확인하고 설치"
   ],
   "es": [
     "ESPACIO CREATIVO",
@@ -123,9 +123,9 @@ window.M67_LOCALE_HEAD={
     "Las personas detrás de la luz.",
     "CREADOR DEL PROYECTO",
     "Se requiere firmware RGB Studio",
-    "Abrir asistente V2",
+    "Abrir asistente",
     "Comprobar modo DFU",
-    "Confirmar e instalar V2"
+    "Confirmar e instalar"
   ],
   "de": [
     "KREATIVBEREICH",
@@ -144,9 +144,9 @@ window.M67_LOCALE_HEAD={
     "Die Menschen hinter dem Licht.",
     "PROJEKTGRÜNDER",
     "RGB-Studio-Firmware erforderlich",
-    "V2-Assistent öffnen",
+    "-Assistent öffnen",
     "DFU-Modus prüfen",
-    "Bestätigen und V2 installieren"
+    "Bestätigen und installieren"
   ],
   "it": [
     "SPAZIO CREATIVO",
@@ -165,9 +165,9 @@ window.M67_LOCALE_HEAD={
     "Le persone dietro la luce.",
     "CREATORE DEL PROGETTO",
     "Firmware RGB Studio richiesto",
-    "Apri assistente V2",
+    "Apri assistente",
     "Verifica modalità DFU",
-    "Conferma e installa V2"
+    "Conferma e installa"
   ],
   "pt-BR": [
     "ESPAÇO CRIATIVO",
@@ -186,9 +186,9 @@ window.M67_LOCALE_HEAD={
     "As pessoas por trás da luz.",
     "CRIADOR DO PROJETO",
     "Firmware RGB Studio necessário",
-    "Abrir assistente V2",
+    "Abrir assistente",
     "Verificar modo DFU",
-    "Confirmar e instalar V2"
+    "Confirmar e instalar"
   ],
   "ru": [
     "ТВОРЧЕСКОЕ ПРОСТРАНСТВО",
@@ -207,9 +207,9 @@ window.M67_LOCALE_HEAD={
     "Люди, создавшие свет.",
     "СОЗДАТЕЛЬ ПРОЕКТА",
     "Требуется прошивка RGB Studio",
-    "Открыть мастер V2",
+    "Открыть мастер",
     "Проверить режим DFU",
-    "Подтвердить и установить V2"
+    "Подтвердить и установить"
   ],
   "ar": [
     "مساحة الإبداع",
@@ -228,9 +228,9 @@ window.M67_LOCALE_HEAD={
     "الأشخاص وراء الإضاءة.",
     "منشئ المشروع",
     "يلزم البرنامج الثابت RGB Studio",
-    "فتح معالج V2",
+    "فتح معالج",
     "التحقق من وضع DFU",
-    "تأكيد وتثبيت V2"
+    "تأكيد وتثبيت"
   ],
   "tr": [
     "YARATICI ALAN",
@@ -249,9 +249,9 @@ window.M67_LOCALE_HEAD={
     "Işığın arkasındaki insanlar.",
     "PROJE SAHİBİ",
     "RGB Studio ürün yazılımı gerekli",
-    "V2 sihirbazını aç",
+    "sihirbazını aç",
     "DFU modunu denetle",
-    "Onayla ve V2'yi yükle"
+    "Onayla ve 'yi yükle"
   ],
   "nl": [
     "CREATIEVE RUIMTE",
@@ -270,9 +270,9 @@ window.M67_LOCALE_HEAD={
     "De mensen achter het licht.",
     "PROJECTMAKER",
     "RGB Studio-firmware vereist",
-    "V2-wizard openen",
+    "-wizard openen",
     "DFU-modus controleren",
-    "Bevestigen en V2 installeren"
+    "Bevestigen en installeren"
   ],
   "pl": [
     "PRZESTRZEŃ TWÓRCZA",
@@ -291,9 +291,9 @@ window.M67_LOCALE_HEAD={
     "Ludzie stojący za światłem.",
     "TWÓRCA PROJEKTU",
     "Wymagany firmware RGB Studio",
-    "Otwórz kreator V2",
+    "Otwórz kreator",
     "Sprawdź tryb DFU",
-    "Potwierdź i zainstaluj V2"
+    "Potwierdź i zainstaluj"
   ],
   "uk": [
     "ТВОРЧИЙ ПРОСТІР",
@@ -312,9 +312,9 @@ window.M67_LOCALE_HEAD={
     "Люди, які створили світло.",
     "ТВОРЕЦЬ ПРОЄКТУ",
     "Потрібна прошивка RGB Studio",
-    "Відкрити майстер V2",
+    "Відкрити майстер",
     "Перевірити режим DFU",
-    "Підтвердити та встановити V2"
+    "Підтвердити та встановити"
   ],
   "hi": [
     "रचनात्मक स्थान",
@@ -333,9 +333,9 @@ window.M67_LOCALE_HEAD={
     "प्रकाश के पीछे के लोग।",
     "प्रोजेक्ट निर्माता",
     "RGB Studio फ़र्मवेयर आवश्यक",
-    "V2 विज़ार्ड खोलें",
+    "विज़ार्ड खोलें",
     "DFU मोड जाँचें",
-    "पुष्टि करें और V2 इंस्टॉल करें"
+    "पुष्टि करें और इंस्टॉल करें"
   ],
   "id": [
     "RUANG KREATIF",
@@ -354,9 +354,9 @@ window.M67_LOCALE_HEAD={
     "Orang-orang di balik cahaya.",
     "PEMBUAT PROYEK",
     "Firmware RGB Studio diperlukan",
-    "Buka panduan V2",
+    "Buka panduan",
     "Periksa mode DFU",
-    "Konfirmasi dan instal V2"
+    "Konfirmasi dan instal"
   ],
   "vi": [
     "KHÔNG GIAN SÁNG TẠO",
@@ -375,9 +375,9 @@ window.M67_LOCALE_HEAD={
     "Những người đứng sau ánh sáng.",
     "NGƯỜI TẠO DỰ ÁN",
     "Cần firmware RGB Studio",
-    "Mở trình hướng dẫn V2",
+    "Mở trình hướng dẫn",
     "Kiểm tra chế độ DFU",
-    "Xác nhận và cài V2"
+    "Xác nhận và cài"
   ],
   "th": [
     "พื้นที่สร้างสรรค์",
@@ -396,9 +396,9 @@ window.M67_LOCALE_HEAD={
     "ผู้คนเบื้องหลังแสง",
     "ผู้สร้างโครงการ",
     "ต้องการเฟิร์มแวร์ RGB Studio",
-    "เปิดตัวช่วย V2",
+    "เปิดตัวช่วย",
     "ตรวจสอบโหมด DFU",
-    "ยืนยันและติดตั้ง V2"
+    "ยืนยันและติดตั้ง"
   ],
   "sv": [
     "KREATIV YTA",
@@ -417,8 +417,8 @@ window.M67_LOCALE_HEAD={
     "Människorna bakom ljuset.",
     "PROJEKTETS SKAPARE",
     "RGB Studio-firmware krävs",
-    "Öppna V2-guiden",
+    "Öppna -guiden",
     "Kontrollera DFU-läge",
-    "Bekräfta och installera V2"
+    "Bekräfta och installera"
   ]
 };

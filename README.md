@@ -48,6 +48,8 @@ The XVX M67 JadeStone has RGB lighting, but dedicated individual LED customizati
 
 ## Download
 
+> **Experimental v1.6.0 — Native Engine Update:** see [GitHub Releases](https://github.com/Ylermin/M67-RGB-Studio/releases) for the V4 DNA build and optional firmware update assistant. The V2-based v1.5.0 remains the previous known-good release.
+
 **Current release: [v1.5.0 International Edition](https://github.com/Ylermin/M67-RGB-Studio/releases/tag/v1.5.0).**
 
 | File | Purpose |
@@ -75,7 +77,7 @@ Offline preview is available without a keyboard. Sync is disabled at startup.
 | XVX M67 JadeStone wired, KC65 REV1.0, custom V2 | Physically tested by the creator |
 | Stock firmware on matching hardware | Requires optional custom V2 installation; complete wizard/recovery path still needs physical validation |
 | Other M67 revisions or models | Unverified; do not flash |
-| Experimental V3 / V4 | Source available; no released V3/V4 BIN or physical validation |
+| Experimental V3 / V4 | V4 DNA candidate and sources on this branch; hardware coverage and physical refresh rate remain unverified |
 
 Target: WB32FQ95 MCU, WS2812 RGB, 77 LEDs, USB FFFE:0082, Raw HID FF60/61. See [protocol](docs/protocol.md) and [firmware provenance](docs/firmware.md).
 
@@ -122,7 +124,7 @@ The expected V2 image is 37,420 bytes, with SHA-256:
 529561f87509911a7a8327b1f17970f6d599dd551a004be8d889b2d0ea1364fd
 ```
 
-Read [recovery instructions](docs/recovery.md) and [firmware provenance](docs/firmware.md) first. The released source archive reconstructs the recorded QMK revision and custom keymap; a bit-for-bit independent rebuild and full physical wizard/recovery validation have not been established. V4 is experimental and is not included in the installer. No physical 240 Hz or 250 Hz refresh rate is claimed.
+Read [recovery instructions](docs/recovery.md) and [firmware provenance](docs/firmware.md) first. The released source archive reconstructs the recorded QMK revision and custom keymap; a bit-for-bit independent rebuild and full physical wizard/recovery validation have not been established. V4 is experimental and is included in the v1.6.0 build only, alongside V2 recovery. The v1.5.0 installer contains V2 only. No physical 240 Hz or 250 Hz refresh rate is claimed.
 
 ## Privacy and performance
 
@@ -143,7 +145,7 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm M67-RGB-Studio-Onefile.spec
 ```
 
-The standalone build output is `dist/M67-RGB-Studio.exe`. The source repository intentionally excludes binary firmware; a local build without the verified V2 image will disable firmware installation. The public release workflow verifies the image and packages the corresponding QMK sources before publication.
+The standalone build output is `dist/M67-RGB-Studio.exe`. The V4 experimental branch includes the pinned V4 candidate; a local build without a verified image disables installation of that version. The public release workflow verifies the image and packages the corresponding QMK sources before publication.
 
 For source-mode preview, run `.\.venv\Scripts\python.exe main.py --offline`. See the [detailed user guide](docs/user-guide.md), [architecture](docs/architecture.md), [validation](docs/validation.md), [V4 experiment](docs/v4.md) and [changelog](CHANGELOG.md).
 

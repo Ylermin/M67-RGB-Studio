@@ -37,6 +37,44 @@ def run():
                 assert page.locator('.key').count() == 67
                 assert page.locator('.extra-led').count() == 10
                 assert page.locator('#connection').inner_text() == 'Mode aperçu · clavier hors ligne'
+                # Simulate firmware metadata only; no HID writes or actual flash.
+                update_checks = page.evaluate("""() => {
+                    const old = [firmwareBundle, firmwareV4Bundle, remoteFirmware, deferredFirmware];
+                    const mock = v => ({connected:true, firmware:v, firmware_status:'verified'});
+                    const visible = id => !document.getElementById(id).classList.contains('hidden');
+                    try {
+                        firmwareBundle=true; firmwareV4Bundle=true; remoteFirmware=0;
+                        deferredFirmware=null;
+                        updateFirmwareNotice(mock(2));
+                        const v2Offer=visible('firmware-notice') && visible('firmware-install')
+                            && document.getElementById('firmware-install').textContent.includes('V4');
+                        document.getElementById('firmware-install').click();
+                        const wizard=visible('firmware-guide') && document.getElementById('fw-version').value==='4'
+                            && document.getElementById('fw-write').disabled;
+                        document.getElementById('fw-cancel').click();
+                        deferredFirmware=updateKey(mock(2));
+                        updateFirmwareNotice(mock(2));
+                        const deferred=!visible('firmware-notice');
+                        deferredFirmware=null;
+                        updateFirmwareNotice(mock(4));
+                        const current=!visible('firmware-notice');
+                        firmwareV4Bundle=false;
+                        remoteFirmware=4;
+                        updateFirmwareNotice(mock(2));
+                        const remote=visible('firmware-notice') && visible('firmware-release')
+                            && !visible('firmware-install');
+                        remoteFirmware=0;
+                        updateFirmwareNotice(mock(2));
+                        const missing=!visible('firmware-notice');
+                        return {v2Offer,wizard,deferred,current,remote,missing};
+                    } finally {
+                        [firmwareBundle,firmwareV4Bundle,remoteFirmware,deferredFirmware]=old;
+                        firmwareWizard=false;
+                        document.getElementById('firmware-guide').classList.add('hidden');
+                        updateFirmwareNotice(state.device);
+                    }
+                }""")
+                assert all(update_checks.values()), update_checks
                 box0 = page.locator('#key-0').bounding_box()
                 box2 = page.locator('#key-2').bounding_box()
                 page.mouse.move(box0['x'] - 3, box0['y'] - 3)
@@ -125,7 +163,7 @@ def run():
                     assert page.locator('.extra-led').count() == 10
                 page.locator('#locale-select').select_option('zh-CN')
                 page.wait_for_function('document.documentElement.lang === "zh-CN"')
-                assert page.locator('#fw-write').inner_text() == '确认并安装 V2'
+                assert page.locator('#fw-write').inner_text() == '确认并安装'
                 page.wait_for_timeout(300)
                 assert bridge.locale_status() == 'zh-CN'
                 page.locator('#locale-select').select_option('fr')
