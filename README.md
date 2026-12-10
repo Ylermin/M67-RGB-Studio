@@ -17,7 +17,7 @@ Free, open-source per-key RGB software and custom QMK firmware for the **XVX M67
 [![Downloads](https://img.shields.io/github/downloads/Ylermin/M67-RGB-Studio/total)](https://github.com/Ylermin/M67-RGB-Studio/releases)
 [![Languages](https://img.shields.io/badge/Interface-21%20languages-8b78df)](#international-edition)
 
-[Features](#features) · [Download](#download) · [Compatibility](#compatibility) · [Firmware](#firmware-installation) · [Contribute](#contributing)
+[Features](#features) · [Download](#download) · [Compatibility](#compatibility) · [Firmware](#firmware-installation) · [DFU mode](#how-to-enter-dfu-mode-bootloader) · [Contribute](#contributing)
 
 ![M67 RGB Studio editor — actual application screenshot from an earlier build in offline mode](docs/screenshots/editor.png)
 
@@ -101,6 +101,20 @@ Core menus, controls, page headings and firmware safety guidance are translated 
 > Flashing firmware can render a keyboard unusable. Do not proceed unless the physical PCB revision is confirmed, you have a verified recovery procedure and an appropriate original firmware backup. Never flash an unknown revision.
 
 The guided assistant requires explicit revision and recovery confirmation, a verified V2 image, the official [QMK Toolbox](https://github.com/qmk/qmk_toolbox/releases) WB32 utility and exactly one WB32 DFU device. It never flashes automatically.
+
+### How to enter DFU mode (bootloader)
+
+For the supported **wired XVX M67 JadeStone (KC65 REV1.0)**:
+
+1. Install [QMK Toolbox](https://github.com/qmk/qmk_toolbox/releases) and its WB32 driver/utility. Close VIA, other RGB software and QMK Toolbox before using the RGB Studio installer.
+2. Disconnect the keyboard's USB cable and disconnect any other DFU devices.
+3. Press and hold **Esc** on the M67.
+4. While holding Esc, reconnect the USB cable to your PC.
+5. Release Esc. The keyboard should now be in bootloader mode; normal typing and RGB may stop temporarily.
+6. In the RGB Studio firmware assistant, click **Check DFU mode**. Exactly one WB32 DFU device must be detected (USB VID:PID `342D:DFA0`).
+7. After confirming your PCB revision, backup and recovery procedure, follow the assistant to install the firmware. Do not disconnect the keyboard during flashing.
+
+If DFU is not detected, do not flash. Check the USB data cable, WB32 driver and bootloader entry procedure for your specific revision. If no flash is running, unplugging and reconnecting normally (without holding Esc) should exit bootloader mode.
 
 The expected V2 image is 37,420 bytes, with SHA-256:
 
