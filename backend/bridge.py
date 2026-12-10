@@ -67,9 +67,19 @@ class Bridge:
         except OSError as exc:
             return dict(ok=False, error=str(exc))
 
+    def firmware_bundle_status(self):
+        from .firmware_install import checked_image
+        try:
+            checked_image(self._controller.resources / 'firmware' / 'xvx_m67_rgb_v2.bin')
+            return True
+        except (OSError, ValueError):
+            return False
+
     def bootstrap(self):
         c = self._controller
-        return dict(mapping=c.mapping, profiles=c.profiles.all(), state=c.state(), skip_intro=self._skip_intro, locale=self.locale_status())
+        return dict(mapping=c.mapping, profiles=c.profiles.all(), state=c.state(),
+                    skip_intro=self._skip_intro, locale=self.locale_status(),
+                    firmware_bundle=self.firmware_bundle_status())
 
     def tray_status(self):
         return self._tray.status() if self._tray else dict(supported=False, enabled=False)
