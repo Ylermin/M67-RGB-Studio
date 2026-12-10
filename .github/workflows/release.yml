@@ -8,6 +8,10 @@ on:
         description: 'Release tag (for example v1.5.0)'
         required: true
         type: string
+      firmware_b64:
+        description: 'Optional exact tested V2 image as base64 (first firmware-enabled release)'
+        required: false
+        type: string
 permissions:
   contents: write
 jobs:
@@ -15,14 +19,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Require exact V2 image and package corresponding QMK source
+      - name: Obtain exact V2 image
+        env:
+          V2_BASE64: ${{ inputs.firmware_b64 }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test -f resources/firmware/xvx_m67_rgb_v2.bin || { echo 'Verified V2 binary missing. Do not publish this release.'; exit 1; }
+          mkdir -p resources/firmware
+          if [ -n "$V2_BASE64" ]; then
+            printf '%s' "$V2_BASE64" | base64 --decode > resources/firmware/xvx_m67_rgb_v2.bin
+          elif [ ! -f resources/firmware/xvx_m67_rgb_v2.bin ]; then
+            gh release download v1.5.0 --repo "$GITHUB_REPOSITORY" --pattern xvx_m67_rgb_v2.bin --dir resources/firmware || { echo 'Provide the exact V2 binary through the firmware_b64 workflow input.'; exit 1; }
+          fi
+      - name: Verify V2 and package corresponding QMK source
+        run: |
           bash firmware/package-v2-source.sh "$RUNNER_TEMP/QMK-M67-V2-Sources.tar.gz"
+          cp resources/firmware/xvx_m67_rgb_v2.bin "$RUNNER_TEMP/xvx_m67_rgb_v2.bin"
       - uses: actions/upload-artifact@v4
         with:
           name: QMK-M67-V2-Sources
-          path: ${{ runner.temp }}/QMK-M67-V2-Sources.tar.gz
+          path: |
+            ${{ runner.temp }}/QMK-M67-V2-Sources.tar.gz
+            ${{ runner.temp }}/xvx_m67_rgb_v2.bin
           if-no-files-found: error
           compression-level: 0
   release:
@@ -34,6 +51,10 @@ jobs:
         with:
           name: QMK-M67-V2-Sources
           path: release-assets
+      - shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force resources/firmware | Out-Null
+          Copy-Item release-assets/xvx_m67_rgb_v2.bin resources/firmware/xvx_m67_rgb_v2.bin -Force
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
